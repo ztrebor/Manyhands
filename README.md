@@ -162,3 +162,8 @@ setx MANYHANDS_HOME "E:\Manyhands"                               Windows, once; 
 - The engine is the official build of [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT licence),
   unchanged and pinned by checksum in `manyhands/engines.json`. The models are listed in
   `manyhands/models.json`, each with its publisher and licence.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The engine and the models are not part of this project and have licences of
+their own.
