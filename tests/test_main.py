@@ -8,7 +8,9 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import urllib.request
 from dataclasses import replace
 from pathlib import Path
 from unittest import mock
@@ -90,6 +92,12 @@ class CommandLine(unittest.TestCase):  # slow
                     done = self.run_it("--no-browser", "--port", port, *more)
                     self.assertEqual((done[0], done[1]), (code, ""), done[2])
                     self.assertIn(hint, done[2])
+                end = time.monotonic() + 30                  # while the model of the first one starts, its log begins anew
+                while time.monotonic() < end:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/state", timeout=10) as state:
+                        if json.load(state)["running"]:
+                            break
+                    time.sleep(0.05)
                 (self.home / "logs" / "engine.log").write_bytes(b"of the first one")
                 code, out, err = self.run_it("ask", "SAY(beside it)", "--model", "small")
                 self.assertEqual((code, out.strip()), (0, "beside it"), err)
@@ -97,6 +105,14 @@ class CommandLine(unittest.TestCase):  # slow
                 self.assertIn(b"of the first one", (self.home / "logs" / "engine.log").read_bytes(), "the page still needs it")
             finally:
                 first.terminate()
+        end = time.monotonic() + 20                          # on Windows this ended the program at once; its engine follows, and then lets go of the log
+        while True:
+            try:
+                (self.home / "logs" / "engine.log").unlink()
+                break
+            except PermissionError:
+                self.assertLess(time.monotonic(), end, "the engine was left behind")
+                time.sleep(0.1)
 
     def test_a_start_that_fails_leaves_no_note(self):
         code, out, err = self.run_it("--no-browser", "--port", "0", "--model", "nobody")

@@ -13,7 +13,7 @@ from .. import split
 from ..calc import CalcError
 from ..client import EngineError
 from ..split import plain
-from ..work import Answer, AskFirst, BadForm, Job, Message, Offer, system, user
+from ..work import Answer, AskFirst, BadForm, Job, Label, Message, Offer, system, user
 from .base import ROLE, SEEN, Task, affordable, direct, files_in, in_full, in_lines, recent, safe, show, shown, stands
 from .calculate import calculate
 from .each import NotAlone, each
@@ -68,6 +68,8 @@ def run(job: Job, task: Task, mode: str = "auto", again: bool = False) -> Answer
             continue
         if name in ("table", "each") and mode in ("auto", "careful"):
             answer = compared(job, task, answer, LONG)
+        if not answer.text.strip():                          # whatever the reason: nobody should look at an empty page
+            answer.text, answer.label = "No answer was found.", Label("open", answer.label.text)
         answer.text = in_lines(answer.text, task.message)
         for offer in answer.offers if about.wide else ():
             offer.send["every_file"] = True

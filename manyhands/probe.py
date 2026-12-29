@@ -427,7 +427,7 @@ def look(folder: Optional[str] = None, measure: bool = False) -> Computer:
         while not place.exists() and place != place.parent:
             place = place.parent
         found.disk_free = shutil.disk_usage(str(place)).free
-    except OSError:
+    except (OSError, RuntimeError):                          # RuntimeError: there is no home folder
         pass
     if measure:
         found.copy_speed = measure_copy_speed(found.cores)

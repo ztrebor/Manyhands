@@ -1095,6 +1095,26 @@ class Direct(unittest.TestCase):
         self.assertEqual(answer.label.kind, "open")
         self.assertIn("could not be used", answer.label.text)
 
+    def test_a_question_that_was_taken_for_a_summary(self):
+        """The smallest model took "How much is the deposit?" for one and noted nothing: the answer was empty."""
+        text = "\n\n".join(f"{i}. Part {i}\n" + FILL * 6 + (FACT if i == 9 else "") for i in range(1, 20))
+
+        def model(prompt, schema, temperature, seed):
+            if "or NONE." in prompt:
+                return "NONE"
+            if "Copy now" in prompt:
+                return json.dumps({"sentences": [FACT.strip()] if FACT.strip() in prompt else []})
+            return "found it" if "These passages stand in it" in prompt else "NONE"
+        work, _ = job(model)
+        answer = run(work, Task("How much is it?", [("a.txt", text)], goal="summary"))
+        self.assertEqual((answer.recipe, answer.text), ("read", "found it"))
+
+    def test_no_answer_is_empty(self):
+        work, _ = job(lambda *_: "")
+        answer = run(work, Task("Say something."), "quick")
+        self.assertTrue(answer.text.strip())
+        self.assertEqual(answer.label.kind, "open")
+
     def test_times_in_words(self):
         self.assertEqual([spoken(s) for s in (3, 21, 54, 56, 100, 400, 4000, 9000)], ["10 seconds", "30 seconds", "60 seconds", "1 minute", "2 minutes", "7 minutes", "90 minutes", "3 hours"])
 

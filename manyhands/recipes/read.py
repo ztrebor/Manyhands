@@ -32,7 +32,10 @@ def read(job: Job, task: Task, careful: bool = False) -> Answer:
         from .rewrite import rewrite
         return rewrite(job, question, without(text, asked))
     if goal in ("summary", "skim"):
-        return summary(job, question, text, goal == "skim")
+        answer = summary(job, question, text, goal == "skim")
+        if answer:
+            return answer
+        # Not one note from the whole text: most likely it was a question and no summary was wanted.
     return quotes(job, question, text, asked, goal == "every", careful)
 
 
@@ -323,8 +326,8 @@ def with_context(text: str, start: int, end: int, most: int = 250) -> str:
 
 # --------------------------------------------------------------------------------------- summing up
 
-def summary(job: Job, question: str, text: str, skim: bool) -> Answer:
-    """Short notes on every part, then one text from the notes."""
+def summary(job: Job, question: str, text: str, skim: bool) -> Optional[Answer]:
+    """Short notes on every part, then one text from the notes. None when nothing was worth a note."""
     whole = text
     heads = headings(text)
     if skim:
@@ -373,7 +376,7 @@ def summary(job: Job, question: str, text: str, skim: bool) -> Answer:
     if not notes:
         if job.over:
             raise OutOfTime()
-        return job.answer("", Label("open", f"{how}, but no points were found."), "read")
+        return None
     if job.over:
         return job.answer("\n".join(notes), Label("open", f"Not finished, because {job.ended}. {how}. These are the notes so far."), "read", details)
     try:
