@@ -332,6 +332,13 @@ class Serving(unittest.TestCase):
         self.assertTrue(last["answer"]["text"].startswith("word0 word1"))
         self.assertEqual(self.app.jobs, {})
 
+    def test_an_empty_reply(self):
+        """A person is told; for another program nothing can be the right answer ("write nothing if there are no mistakes")."""
+        last = self.events(self.send("POST", "/api/ask", {"message": "SAY()", "mode": "quick"})[1])[-1]
+        self.assertIn("empty reply", last["answer"]["text"])
+        data = json.loads(self.send("POST", "/v1/chat/completions", {"messages": [{"role": "system", "content": "Nothing if there are no mistakes."}, {"role": "user", "content": "SAY()"}]})[1])
+        self.assertEqual(data["choices"][0]["message"]["content"], "")
+
     def test_an_answer_goes_on(self):
         last = self.events(self.send("POST", "/api/ask", {"message": "SAY(and the end)", "so_far": "Once upon a time "})[1])[-1]
         self.assertEqual(last["answer"]["text"], "Once upon a time and the end")
@@ -341,7 +348,9 @@ class Serving(unittest.TestCase):
         link = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
         link.request("POST", "/api/ask", json.dumps({"message": "LONG(3000)", "mode": "quick"}), {"Content-Type": "application/json"})
         answer = link.getresponse()
-        answer.read1(200)
+        first = b""
+        while b'"type": "text"' not in first:                # before that the engine may not have been asked yet
+            first += answer.read1(400)
         answer.close()
         link.close()
         end = time.monotonic() + 8

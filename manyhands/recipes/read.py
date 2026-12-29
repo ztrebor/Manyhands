@@ -35,7 +35,9 @@ def read(job: Job, task: Task, careful: bool = False) -> Answer:
         answer = summary(job, question, text, goal == "skim")
         if answer:
             return answer
-        # Not one note from the whole text: most likely it was a question and no summary was wanted.
+        # Not one note from the whole text: most likely it was a question and no summary was wanted. The person agreed to
+        # the time for the summary, so only the parts that fit best are searched, and the rest is offered.
+        return quotes(job, question, text, asked, False, False, ask_first=False)
     return quotes(job, question, text, asked, goal == "every", careful)
 
 
@@ -83,7 +85,7 @@ def without(text: str, spots: Sequence[Spot]) -> str:
 
 # --------------------------------------------------------------------------------- finding something
 
-def quotes(job: Job, question: str, text: str, asked: List[Spot], every: bool, careful: bool) -> Answer:
+def quotes(job: Job, question: str, text: str, asked: List[Spot], every: bool, careful: bool, ask_first: bool = True) -> Answer:
     """Collect sentences part by part, look each of them up in the text, and answer from those that are there."""
     cut = split.pieces(text, job.letters(max(300, min(PART, job.model.reads_well // 3))))
     bodies = [text[p.start:p.end].strip() for p in cut]
@@ -140,8 +142,9 @@ def quotes(job: Job, question: str, text: str, asked: List[Spot], every: bool, c
 
     offers: List[Offer] = []
     if every or careful or len(cut) <= 3:
-        job.permit(f"Reading all {len(cut)} parts of the text", len(cut) * (PART + 60), len(cut) * (60 if every else 40),
-                   [Offer("Only the parts that fit best", time_for(6), {"goal": "find", "mode": "auto", "allowed": True})])
+        if ask_first:
+            job.permit(f"Reading all {len(cut)} parts of the text", len(cut) * (PART + 60), len(cut) * (60 if every else 40),
+                       [Offer("Only the parts that fit best", time_for(6), {"goal": "find", "mode": "auto", "allowed": True})])
         go(range(len(cut)), len(cut))
     else:
         at_once = 3 if job.seconds(3 * PART, 0) > 10 else 6
@@ -205,6 +208,9 @@ def quotes(job: Job, question: str, text: str, asked: List[Spot], every: bool, c
             what="final reply", limit=job.words(90, 300, 1000), listen=lambda kind, piece: job.say(kind, piece=piece))
     except OutOfTime as stop:
         return early(stop.text)
+    if not reply.text.strip():
+        listed = "\n".join(f"- {f'({where}) ' if where else ''}{t}" for where, t in shown)
+        return job.answer(listed, Label("open", f"{how}. The model wrote no answer. These are the passages that were found."), "read", details, offers)
     # The numbers in front of the passages are not part of the text: neither as a source nor in the reply.
     strange = strangers(re.sub(r"\[\d{1,3}\]", " ", reply.text), "\n".join(f"{where}\n{t}" for where, t in shown[:fits]) + f"\n{question}" + (f"\n{len(shown)}" if every else ""), nouns=True)
     one_ = fits == 1
@@ -387,6 +393,8 @@ def summary(job: Job, question: str, text: str, skim: bool) -> Optional[Answer]:
             what="final reply", limit=job.words(120, 500, 1500), listen=lambda kind, piece: job.say(kind, piece=piece))
     except OutOfTime as stop:
         return job.answer(stop.text or "\n".join(notes), Label("open", f"{how}. The final text is not finished, because {job.ended}."), "read", details)
+    if not reply.text.strip():
+        return job.answer("\n".join(notes), Label("open", f"{how}. The model wrote no final text. These are its notes."), "read", details)
     words = f"{how}. Whether the summary is right was not checked."
     strange = strangers(reply.text, "\n".join(notes) + question, least=9)
     if strange:

@@ -28,7 +28,7 @@ from .fit import Entry
 from .gguf import NotAModel
 from .ready import Ready, named, own_model
 from .recipes import Task, run
-from .server import App, Running, answer_dict, running, serve
+from .server import App, Running, answer_dict, for_a_person, running, serve
 from .work import AskFirst, Offer, OutOfTime, spoken
 
 GB = 1e9
@@ -156,7 +156,7 @@ def ask(ready: Ready, entry: Entry, options: argparse.Namespace) -> int:
     if options.json:
         print(json.dumps(answer_dict(answer), ensure_ascii=False, indent=1))
         return 0
-    print(answer.text)
+    print(for_a_person(answer).text)
     say(f"\n[{answer.label.text}]\n[{answer.seconds:.1f} seconds, {answer.calls} requests to the model]")
     return 0
 

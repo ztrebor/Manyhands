@@ -160,6 +160,13 @@ class App:
         self.ready.stop()
 
 
+def for_a_person(answer: Answer) -> Answer:
+    """For a person: nobody should look at an empty page. For another program an empty reply can be the right one."""
+    if not answer.text.strip():
+        answer.text = "The model gave an empty reply. Try to ask it differently."
+    return answer
+
+
 def answer_dict(answer: Answer) -> Dict[str, Any]:
     details = []
     for part in answer.details:
@@ -415,7 +422,7 @@ class Handler(BaseHTTPRequestHandler):
                     if cancel.stopped:
                         return events.put({"type": "end"})
             try:
-                events.put({"type": "answer", "answer": answer_dict(result())})
+                events.put({"type": "answer", "answer": answer_dict(result() if asked_by_program else for_a_person(result()))})
             except Stopped:
                 pass
             except AskFirst as question:

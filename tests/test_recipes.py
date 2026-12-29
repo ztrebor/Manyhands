@@ -1110,11 +1110,35 @@ class Direct(unittest.TestCase):
         answer = run(work, Task("How much is it?", [("a.txt", text)], goal="summary"))
         self.assertEqual((answer.recipe, answer.text), ("read", "found it"))
 
-    def test_no_answer_is_empty(self):
-        work, _ = job(lambda *_: "")
-        answer = run(work, Task("Say something."), "quick")
-        self.assertTrue(answer.text.strip())
-        self.assertEqual(answer.label.kind, "open")
+    def test_the_search_after_an_empty_summary_keeps_to_the_time_that_was_agreed(self):
+        text = "\n\n".join(f"{i}. Part {i}\n" + FILL * 6 for i in range(1, 150))
+        for goal in ("skim", "summary"):
+            parts = []
+
+            def model(prompt, schema, temperature, seed):
+                if "Copy now" in prompt:
+                    parts.append(1)
+                    return json.dumps({"sentences": []})
+                return "NONE"
+            work, _ = job(model, speed=Speed(300, 10))
+            answer = run(work, Task("How much is it?", [("a.txt", text)], goal=goal), "careful")
+            self.assertLessEqual(len(parts), 12, goal)
+            self.assertTrue(any("rest" in o.words for o in answer.offers), "the rest is offered with its time")
+
+    def test_an_empty_final_reply(self):
+        """What was found is shown, and the label does not speak of an answer that is not there."""
+        text = "\n\n".join(f"{i}. Part {i}\n" + FILL * 6 + (FACT if i == 9 else "") for i in range(1, 20))
+
+        def model(prompt, schema, temperature, seed):
+            if "Copy now" in prompt:
+                return json.dumps({"sentences": [FACT.strip()] if FACT.strip() in prompt else []})
+            return "The deposit is 900 euro." if "or NONE." in prompt and FACT.strip() in prompt else "" if "final reply" in prompt else "NONE"
+        for goal, words in (("find", "wrote no answer"), ("summary", "wrote no final text")):
+            work, _ = job(model)
+            answer = run(work, Task("How much is it?", [("a.txt", text)], goal=goal))
+            self.assertIn("900 euro", answer.text, goal)
+            self.assertIn(words, answer.label.text)
+            self.assertEqual(answer.label.kind, "open")
 
     def test_times_in_words(self):
         self.assertEqual([spoken(s) for s in (3, 21, 54, 56, 100, 400, 4000, 9000)], ["10 seconds", "30 seconds", "60 seconds", "1 minute", "2 minutes", "7 minutes", "90 minutes", "3 hours"])
