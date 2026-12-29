@@ -106,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
             STATE["most"] = max(STATE["most"], STATE["running"])
         try:
             self.chat(body)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:                              # Windows has several kinds
             with LOCK:
                 STATE["dropped"] += 1
             self.close_connection = True
@@ -175,8 +175,6 @@ def main():
         sys.exit(1)
     server = ThreadingHTTPServer((argument("--host"), int(argument("--port"))), Handler)
     server.daemon_threads = True
-    if os.name == "nt":                                      # there the keeper only reaches the .cmd file around this program
-        threading.Timer(120, lambda: os._exit(0)).start()
     server.serve_forever()
 
 

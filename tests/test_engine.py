@@ -6,7 +6,6 @@ import http.server
 import io
 import json
 import os
-import signal
 import ssl
 import stat
 import subprocess
@@ -30,9 +29,8 @@ from tests import fake_engine  # noqa: E402
 
 
 def running(marker):
-    if os.name == "nt":
-        return False
-    out = subprocess.run(["ps", "-axo", "pid=,command="], stdout=subprocess.PIPE).stdout.decode()
+    windows = ["powershell", "-NoProfile", "-Command", "Get-CimInstance Win32_Process | ForEach-Object { $_.CommandLine }"]
+    out = subprocess.run(windows if os.name == "nt" else ["ps", "-axo", "pid=,command="], stdout=subprocess.PIPE).stdout.decode("utf-8", "replace")
     return any(marker in line and "fake_engine.py" in line for line in out.splitlines())
 
 
@@ -147,7 +145,6 @@ class Starting(unittest.TestCase):  # slow
         self.assertGreater(speed.read, 0)
         self.assertEqual(speed.lanes, 3)
 
-    @unittest.skipIf(os.name == "nt", "uses kill -9")
     def test_engine_dies_with_the_program(self):
         """Even kill -9 of the main program must not leave an engine holding gigabytes."""
         code = (f"import sys, time; sys.path.insert(0, {str(ROOT)!r})\n"
@@ -157,10 +154,10 @@ class Starting(unittest.TestCase):  # slow
         main = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE)
         self.assertEqual(main.stdout.readline().strip(), b"up")
         self.assertTrue(running(self.model.name))
-        main.send_signal(signal.SIGKILL)
+        main.kill()
         main.wait()
         main.stdout.close()
-        end = time.monotonic() + 8
+        end = time.monotonic() + 20
         while running(self.model.name) and time.monotonic() < end:
             time.sleep(0.1)
         self.assertFalse(running(self.model.name), "the engine was left behind")
@@ -204,7 +201,8 @@ class Choosing(unittest.TestCase):
         from manyhands import keeper
         for code in (0, 1, 3221225781, 3221225501):
             with tempfile.TemporaryDirectory() as box, mock.patch.object(sys, "argv", ["keeper", str(Path(box) / "log"), "x"]), mock.patch.object(keeper.subprocess, "Popen") as start, \
-                    mock.patch.object(keeper.os, "read", lambda *_: b""), mock.patch.object(keeper.signal, "signal"), mock.patch.object(keeper, "stop"):
+                    mock.patch.object(keeper.os, "read", lambda *_: b""), mock.patch.object(keeper.signal, "signal"), mock.patch.object(keeper, "stop"), \
+                    mock.patch.object(keeper, "Group"):    # else this test would put itself into the group
                 start.return_value.wait.return_value = code
                 handed = keeper.main()
             self.assertEqual(ctypes.c_int(handed).value, handed)
@@ -234,7 +232,7 @@ class Site(http.server.BaseHTTPRequestHandler):
             end, Site.cut = min(end, begin + Site.cut), 0
         try:
             self.wfile.write(self.data[begin:end])
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:
             pass
 
 
