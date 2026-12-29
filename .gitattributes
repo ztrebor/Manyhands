@@ -1,0 +1,6 @@
+# The start file for Windows needs Windows line ends, the ones for macOS and Linux need theirs.
+*.bat text eol=crlf
+*.sh text eol=lf
+*.command text eol=lf
+*.py text eol=lf
+*.jsonl text eol=lf

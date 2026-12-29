@@ -1,0 +1,155 @@
+{
+  "models": [
+    {
+      "key": "minicpm5-1b",
+      "name": "MiniCPM5 1B",
+      "quality": 164,
+      "reads_well": 2500,
+      "for": "very old or very small computers",
+      "licence": "apache-2.0",
+      "page": "https://huggingface.co/openbmb/MiniCPM5-1B-GGUF",
+      "files": [
+        {
+          "file": "MiniCPM5-1B-Q4_K_M.gguf",
+          "size": 688065920,
+          "sha256": "81b64d05a23b17b34c475f42b3e72fbde62d4b92cc34541f7a8031d0752deafa",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-1B-GGUF/resolve/5385560dd3e232bcc3577fd9442c332cad2facbd/MiniCPM5-1B-Q4_K_M.gguf"
+        }
+      ],
+      "family": "llama",
+      "weights": 682930176,
+      "on_disk": 0,
+      "active": 570126336,
+      "talk": 24576,
+      "layers": 24,
+      "context": 131072,
+      "experts": 0,
+      "can_think": false,
+      "copy_x64": 331350016,
+      "copy_arm": 569376768,
+      "state": 0
+    },
+    {
+      "key": "minicpm5-2b",
+      "name": "MiniCPM5 2B",
+      "quality": 221,
+      "reads_well": 16000,
+      "for": "a good start on most computers",
+      "licence": "apache-2.0",
+      "page": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF",
+      "files": [
+        {
+          "file": "MiniCPM5-2B-Q4_K_M.gguf",
+          "size": 1561318368,
+          "sha256": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF/resolve/8ad02b786ab81e33d465e1c80562640c55ab2877/MiniCPM5-2B-Q4_K_M.gguf"
+        }
+      ],
+      "family": "llama",
+      "weights": 1556172800,
+      "on_disk": 0,
+      "active": 1405767680,
+      "talk": 43008,
+      "layers": 42,
+      "context": 131072,
+      "experts": 0,
+      "can_think": true,
+      "copy_x64": 960495616,
+      "copy_arm": 1405091840,
+      "state": 0
+    },
+    {
+      "key": "qwen3.5-4b",
+      "name": "Qwen3.5 4B",
+      "quality": 231,
+      "reads_well": 16000,
+      "for": "better answers from 8 GB of memory",
+      "licence": "apache-2.0",
+      "page": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF",
+      "files": [
+        {
+          "file": "Qwen3.5-4B-Q4_K_M.gguf",
+          "size": 2740937888,
+          "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+          "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf"
+        }
+      ],
+      "family": "qwen35",
+      "weights": 2729969664,
+      "on_disk": 0,
+      "active": 2729969664,
+      "talk": 32768,
+      "layers": 32,
+      "context": 262144,
+      "experts": 0,
+      "can_think": true,
+      "copy_x64": 1637981798,
+      "copy_arm": 2320474214,
+      "state": 52428800
+    },
+    {
+      "key": "minicpm5-15b",
+      "name": "MiniCPM5 15B (sparse)",
+      "quality": 264,
+      "reads_well": 16000,
+      "for": "the best choice from 16 GB of memory, also without a graphics card",
+      "licence": "apache-2.0",
+      "page": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "files": [
+        {
+          "file": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+          "size": 9115883936,
+          "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523",
+          "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/resolve/b88a7997e986940c7c55bb6f584ff73d2322ae66/MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+        }
+      ],
+      "family": "minicpm5_moe",
+      "weights": 9110733696,
+      "on_disk": 0,
+      "active": 1574552448,
+      "talk": 28672,
+      "layers": 28,
+      "context": 524288,
+      "experts": 160,
+      "can_think": true,
+      "copy_x64": 5466440217,
+      "copy_arm": 7744123641,
+      "state": 0
+    },
+    {
+      "key": "qwen4-35b",
+      "name": "Qwen4 35B (sparse)",
+      "quality": 305,
+      "reads_well": 24000,
+      "for": "computers with 32 GB of memory or more",
+      "licence": "apache-2.0",
+      "page": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+      "files": [
+        {
+          "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+          "size": 16161538144,
+          "sha256": "f24fad17c2c44302e95b501338790ab60b71da283e91460c4222a420cf01d406",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf"
+        },
+        {
+          "file": "Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
+          "size": 11520258240,
+          "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+          "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf"
+        }
+      ],
+      "family": "qwen4exp",
+      "weights": 16150531584,
+      "on_disk": 11520258048,
+      "active": 2569571840,
+      "talk": 22528,
+      "layers": 41,
+      "context": 1048576,
+      "experts": 256,
+      "can_think": true,
+      "copy_x64": 9690318950,
+      "copy_arm": 13727951846,
+      "state": 0
+    }
+  ]
+}

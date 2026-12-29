@@ -1,0 +1,63 @@
+# Every test on every kind of computer. "tests" runs at each change and needs no model.
+# "real" downloads the official engine and the smallest model (0.7 GB) and asks real questions. Start it
+# by hand: Actions > test > Run workflow.
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      real:
+        description: Also try the real engine with the smallest model
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+        python: ["3.14"]
+        include:
+          - {os: ubuntu-latest, python: "3.9"}
+          - {os: windows-latest, python: "3.9"}
+          - {os: macos-15-intel, python: "3.9"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests
+      - run: python -m manyhands look
+
+  real:
+    name: real engine on ${{ matrix.os }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.real }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
+    env:
+      MANYHANDS_HOME: ${{ github.workspace }}/smoke-home
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/cache@v6
+        with:
+          path: smoke-home/models
+          key: models-${{ hashFiles('manyhands/models.json') }}
+          enableCrossOsArchive: true
+      - run: python tools/smoke.py --yes minicpm5-1b
+      - if: always()
+        run: python -c "import pathlib; p = pathlib.Path('smoke-home/logs/engine.log'); print(p.read_text(encoding='utf-8', errors='replace')[-6000:] if p.is_file() else 'no engine log')"

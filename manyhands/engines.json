@@ -1,0 +1,86 @@
+{
+  "project": "llama.cpp",
+  "licence": "MIT",
+  "builds": {
+    "macos-arm64-metal": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-macos-arm64.tar.gz",
+      "sha256": "4c187006461715dba4b1e19cbafae12ceeb2da7ab8faaf776dfc65206a4aea91",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-macos-arm64.tar.gz",
+      "size": 17874153,
+      "needs": "13.3"
+    },
+    "macos-x64-cpu": {
+      "tag": "b13050",
+      "file": "llama-b13050-bin-macos-x64.tar.gz",
+      "sha256": "7fd1539105588aa07e9337836c5966b1d077cebe7d2111acfed14adbc3945192",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13050/llama-b13050-bin-macos-x64.tar.gz",
+      "size": 12805928,
+      "needs": "13.3"
+    },
+    "linux-x64-cpu": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-ubuntu-x64.tar.gz",
+      "sha256": "b88a1c050a9042481531dbbe1f466814eb867b001f6521d393cc671c919fbb2d",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-ubuntu-x64.tar.gz",
+      "size": 24802233,
+      "needs": "2.34"
+    },
+    "linux-x64-vulkan": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-ubuntu-vulkan-x64.tar.gz",
+      "sha256": "99d528c89a34a8460e21e82cd8a7e642fc0af4149b54b50df128bffa0673cd7d",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-ubuntu-vulkan-x64.tar.gz",
+      "size": 29470117,
+      "needs": "2.34"
+    },
+    "linux-arm64-cpu": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-ubuntu-arm64.tar.gz",
+      "sha256": "b3232a8e296c279565b86afdab62933d7c606b0b216e8e4cef59984501e8e6cc",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-ubuntu-arm64.tar.gz",
+      "size": 20210282,
+      "needs": "2.38"
+    },
+    "linux-arm64-vulkan": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-ubuntu-vulkan-arm64.tar.gz",
+      "sha256": "fc433fef50fde39825232f49d8b4deef56bd3db1a11560afe83d5e871e3d9529",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-ubuntu-vulkan-arm64.tar.gz",
+      "size": 24876125,
+      "needs": "2.38"
+    },
+    "windows-x64-cpu": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-win-cpu-x64.zip",
+      "sha256": "fe0184fee1711ef5035bc44c5f2d84eb6dbdc9f895d71e5372e10749d66c70ff",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-win-cpu-x64.zip",
+      "size": 27732853,
+      "needs": "10240"
+    },
+    "windows-x64-vulkan": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-win-vulkan-x64.zip",
+      "sha256": "7f46ea36f0b6b655b12411c56263c9e06016f33a6bc0d335f3bcf5d4dd74aad2",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-win-vulkan-x64.zip",
+      "size": 31113753,
+      "needs": "10240"
+    },
+    "windows-arm64-cpu": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-win-cpu-arm64.zip",
+      "sha256": "9f9ee0df1a632ce0979c129ea4ea8a19503087bb59c6ce2df9f02b7dc4b414b5",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-win-cpu-arm64.zip",
+      "size": 15556035,
+      "needs": "10240"
+    },
+    "windows-arm64-vulkan": {
+      "tag": "b13550",
+      "file": "llama-b13550-bin-win-vulkan-arm64.zip",
+      "sha256": "e2cb313b43801fb1890fe4478022eedcd1f1d6fe3a54d7094ca06bf9f9654ca8",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13550/llama-b13550-bin-win-vulkan-arm64.zip",
+      "size": 19288768,
+      "needs": "10240"
+    }
+  }
+}
