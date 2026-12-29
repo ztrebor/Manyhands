@@ -18,6 +18,7 @@ import re
 import secrets
 import select
 import socket
+import socketserver
 import sys
 import threading
 import time
@@ -585,6 +586,11 @@ def _usage(answer: Dict[str, Any]) -> Dict[str, int]:
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"                    # on Windows this would let two programs share a port
+
+    def server_bind(self) -> None:
+        """Python would look up this computer's name in the network here. Nobody needs it, and on some Macs that took 35 seconds."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = str(self.server_address[0]), int(self.server_address[1])
 
     @property
     def app(self) -> App:

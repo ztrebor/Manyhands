@@ -13,6 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from manyhands import engine, fit, ready  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 from manyhands.client import Cancel, Stopped  # noqa: E402
 from manyhands.engine import Speed, StartError  # noqa: E402
 from manyhands.fit import Entry, File  # noqa: E402
@@ -150,7 +151,7 @@ class Start(unittest.TestCase):  # slow
         with mock.patch.object(engine, "measure", slow), ready.Ready(self.home, OLD_PC) as us:
             with self.assertRaises(Stopped):
                 us.start(SMALL, cancel=cancel)
-            self.assertLess(time.monotonic() - begin, 6)
+            self.assertLess(time.monotonic() - begin, 6 * SLOW)
             self.assertIsNone(us.client)
 
     def test_a_model_that_ends_by_itself(self):

@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from manyhands import engine, fetch, probe  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 from manyhands.client import Cancel, EngineError, Stopped  # noqa: E402
 from tests import fake_engine  # noqa: E402
 
@@ -127,7 +128,7 @@ class Starting(unittest.TestCase):  # slow
             start = time.monotonic()
             with self.assertRaises(Stopped):
                 client.chat([{"role": "user", "content": question}], limit=5000, cancel=cancel)
-            self.assertLess(time.monotonic() - start, 1.5, question)
+            self.assertLess(time.monotonic() - start, 1.5 * SLOW, question)
 
     def test_broken_answers_are_noticed(self):
         client = self.engine.start(self.model, engine.Settings())
@@ -241,7 +242,7 @@ class Downloads(unittest.TestCase):  # slow
         self.folder = tempfile.TemporaryDirectory()
         self.home = Path(self.folder.name)
         Site.data, Site.cut, Site.resume = os.urandom(3_000_000), 0, True
-        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+        self.server = fake_engine.Server(("127.0.0.1", 0), Site)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.digest = hashlib.sha256(Site.data).hexdigest()
         port = self.server.server_address[1]

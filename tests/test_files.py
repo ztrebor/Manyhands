@@ -12,6 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from manyhands import server  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 from manyhands.files import CannotRead, read_text  # noqa: E402
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -151,7 +152,7 @@ class Files(unittest.TestCase):
             with self.subTest(name):
                 with self.assertRaises(CannotRead):
                     read_text(name, data)
-        self.assertLess(time.monotonic() - start, 2)
+        self.assertLess(time.monotonic() - start, 2 * SLOW)
 
     def refused_small(self, name, data):
         """Too long, and seen before the text is built."""

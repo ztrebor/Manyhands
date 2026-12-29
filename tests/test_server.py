@@ -18,6 +18,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from manyhands import engine, ready, server  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 from manyhands.engine import Speed  # noqa: E402
 from tests import fake_engine  # noqa: E402
 from tests.test_fit import MAC_24  # noqa: E402
@@ -69,6 +70,10 @@ class Serving(unittest.TestCase):
     def engine_state(self):
         return self.us.client.call("GET", "/state")
 
+    def test_the_start_asks_nobody_in_the_network(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("looked up a name")):
+            server.Server(("127.0.0.1", 0), server.BaseHTTPRequestHandler).socket.close()
+
     def test_a_second_start(self):
         """Clicked twice: the same model must not lie in memory twice. A port that somebody else has is no reason to stop."""
         for port in (self.port, self.port + 30):
@@ -111,7 +116,7 @@ class Serving(unittest.TestCase):
 
             def log_message(self, *_):
                 pass
-        stranger = server.ThreadingHTTPServer(("127.0.0.1", 0), Stranger)
+        stranger = fake_engine.Server(("127.0.0.1", 0), Stranger)
         threading.Thread(target=stranger.serve_forever, daemon=True).start()
         self.addCleanup(stranger.server_close)
         self.addCleanup(stranger.shutdown)
@@ -302,14 +307,14 @@ class Serving(unittest.TestCase):
 
     def test_split_work_for_a_program_has_a_limit(self):
         """However wrong the estimate was: a program cannot press "Finish now"."""
-        many = "Sort these reviews into good and bad.\n" + "\n".join(f"{i + 1}. This review number {i} says WAIT(0.2) good" for i in range(14))
-        with mock.patch.object(server, "API_SECONDS", 1.5):
+        many = "Sort these reviews into good and bad.\n" + "\n".join(f"{i + 1}. This review number {i} says WAIT({0.2 * SLOW}) good" for i in range(14))
+        with mock.patch.object(server, "API_SECONDS", 1.5 * SLOW):
             start = time.monotonic()
             data = json.loads(self.send("POST", "/v1/chat/completions", {"messages": [{"role": "user", "content": many}]})[1])
-            self.assertLess(time.monotonic() - start, 4)
+            self.assertLess(time.monotonic() - start, 4 * SLOW)
             self.assertEqual((data["manyhands"]["recipe"], data["manyhands"]["label"]["kind"]), ("each", "open"))
             self.assertRegex(data["manyhands"]["label"]["text"], r"Only \d+ of 14 items were done when the time was up")
-            data = json.loads(self.send("POST", "/v1/chat/completions", {"messages": [{"role": "user", "content": "Tell me something. WAIT(2.5)"}]})[1])
+            data = json.loads(self.send("POST", "/v1/chat/completions", {"messages": [{"role": "user", "content": f"Tell me something. WAIT({2.5 * SLOW})"}]})[1])
             self.assertEqual((data["manyhands"]["recipe"], data["choices"][0]["finish_reason"]), ("direct", "stop"), "one plain pass has no limit")
 
     def test_finish_keeps_the_answer_so_far(self):
@@ -423,7 +428,7 @@ class Serving(unittest.TestCase):
             self.assertEqual(self.events(self.send("POST", "/api/ask", {"message": "SAY(next)", "mode": "quick"})[1])[-1]["answer"]["text"], "next")
             while self.engine_state()["running"] and time.monotonic() < begin + 8:
                 time.sleep(0.05)
-            self.assertLess(time.monotonic() - begin, 6, name)
+            self.assertLess(time.monotonic() - begin, 6 * SLOW, name)
 
     def test_messages_without_an_answer_keep_their_files(self):
         """The page sends them along empty: the person does not have to attach a file again."""

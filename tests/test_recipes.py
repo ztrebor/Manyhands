@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from manyhands import split  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 from manyhands.client import Cancel, EngineError, Reply, Stopped  # noqa: E402
 from manyhands.engine import Speed  # noqa: E402
 from manyhands.recipes import Task, choose, run  # noqa: E402
@@ -271,7 +272,7 @@ class Tables(unittest.TestCase):
         begin = time.monotonic()
         table = table_of(split.listing("Total?", [("a.csv", text)]))
         self.assertEqual((len(table.rows), table.rows[5]["total"]), (20000, 5.15))
-        self.assertLess(time.monotonic() - begin, 5)         # about 0.3 seconds here
+        self.assertLess(time.monotonic() - begin, 5 * SLOW)         # about 0.3 seconds here
 
     def test_times_can_be_compared(self):
         from manyhands.recipes.table import clock

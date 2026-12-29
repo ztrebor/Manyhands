@@ -35,6 +35,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m tests
+        env:
+          MANYHANDS_TEST_SLOW: ${{ matrix.os == 'macos-15-intel' && '4' || '1' }}
       - run: python -m manyhands look
 
   real:

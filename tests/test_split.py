@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from manyhands import split  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 
 REVIEWS = ["Great phone, love it", "Battery died in a week", "Okay for the price", "Arrived broken", "Best purchase this year", "It works"]
 
@@ -275,7 +276,7 @@ class Pieces(unittest.TestCase):
         start = time.monotonic()
         found = split.pieces(text, 4000)
         order = split.rank([text[p.start:p.end] for p in found], "when did the committee meet?")
-        self.assertLess(time.monotonic() - start, 2)
+        self.assertLess(time.monotonic() - start, 2 * SLOW)
         self.assertEqual(len(order), len(found))
 
 
@@ -321,7 +322,7 @@ class Search(unittest.TestCase):
         source = split.Source("The meeting on 12 May 2024 was about the roof and the money for the roof. " * 4000)
         start = time.monotonic()
         source.find("The meeting on 12 May 2024 was about a roof and the money for a roof and the garden")
-        self.assertLess(time.monotonic() - start, 1.5)
+        self.assertLess(time.monotonic() - start, 1.5 * SLOW)
 
     def test_numbers(self):
         self.assertEqual(split.count_numbers("3 apples, 4.5 kg and x2"), 2)

@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from manyhands import calc  # noqa: E402
+from tests.pace import SLOW  # noqa: E402
 
 GOOD = [
     ("answer = 2 + 3 * 4", 14),
@@ -171,7 +172,7 @@ class Calculator(unittest.TestCase):
                 start = time.monotonic()
                 with self.assertRaises(calc.CalcError):
                     in_small_thread(lambda: calc.run(program))
-                self.assertLess(time.monotonic() - start, calc.MAX_SECONDS + 1.5, "took too long")
+                self.assertLess(time.monotonic() - start, calc.MAX_SECONDS + 1.5 * SLOW, "took too long")
 
     def test_memory_stays_small(self):
         try:

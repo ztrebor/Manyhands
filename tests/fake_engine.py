@@ -17,6 +17,7 @@ import os
 import re
 import select
 import socket
+import socketserver
 import sys
 import threading
 import time
@@ -35,6 +36,14 @@ def program(folder):
         path.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{Path(__file__).resolve()}" "$@"\n', encoding="utf-8")
         path.chmod(0o755)
     return path
+
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self):                                   # without looking up the name of this computer, see manyhands/server.py
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 ARGS = sys.argv[1:]
@@ -173,8 +182,7 @@ def main():
     if MODE == "oom-until-cpu" and argument("--device") != "none":
         print("ggml_metal_buffer: error: failed to allocate buffer, size = 9000.00 MiB", flush=True)
         sys.exit(1)
-    server = ThreadingHTTPServer((argument("--host"), int(argument("--port"))), Handler)
-    server.daemon_threads = True
+    server = Server((argument("--host"), int(argument("--port"))), Handler)
     server.serve_forever()
 
 
