@@ -109,6 +109,7 @@ long documents take longer than the typical question. The replies are in `bench/
   free program `pdftotext` is installed. Scanned pages cannot be read.
 - The page is in English. You can ask in any language the model knows.
 - Reloading the page ends the conversation.
+- **No outside person has checked the security yet.** So far only AI reviewers have looked for holes.
 - Used so far by a person only on one Mac with an Apple chip. On Windows and Linux (Intel/AMD and ARM)
   and on Macs with an Intel processor, all automatic tests pass, and the real engine starts, answers and stops
   with the smallest model. That was on GitHub's computers, without a graphics card, and nobody has looked at the
